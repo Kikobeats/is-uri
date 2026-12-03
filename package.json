@@ -2,7 +2,7 @@
   "name": "is-uri",
   "description": "Validate whether a string is a well-formed URI using RFC-oriented parsing rules.",
   "homepage": "https://github.com/Kikobeats/is-uri",
-  "version": "1.2.14",
+  "version": "1.2.15",
   "main": "src/index.js",
   "author": {
     "email": "josefrancisco.verdu@gmail.com",
