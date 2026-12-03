@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - master
-  pull_request:
-    branches:
-      - master
-
 env:
   SKIP_INSTALL_SIMPLE_GIT_HOOKS: true
 
