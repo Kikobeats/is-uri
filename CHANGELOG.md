@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### 1.2.16 (2026-12-29)
+
+
+### Bug Fixes
+
+* reject a malformed host or port ([#24](https://github.com/kikobeats/is-uri/issues/24)) ([8672a2e](https://github.com/kikobeats/is-uri/commit/8672a2e902ddcc4cc4fc3c6c17994824366b9572))
+
 ### 1.2.15 (2026-12-03)
 
 ### 1.2.14 (2026-04-14)
