@@ -3,7 +3,7 @@
 const parseURI = require('parse-uri')
 
 const ILLEGALS =
-  /[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%\u00a0-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/iu
+  /[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%\u00a0-\ud7ff\ue000-\u{10ffff}]|\p{Noncharacter_Code_Point}/iu
 const INVALID_HEX = /%(?![0-9a-f]{2})/i
 const PROTOCOL = /^[a-z][a-z0-9+\-.]*:$/
 const PATH = /^\/\//

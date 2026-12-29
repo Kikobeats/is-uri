@@ -61,7 +61,10 @@ const VALID_URIS = [
   'http://example.com/\u00a0',
   'http://example.com/\ud7ff',
   'http://example.com/\ue000',
+  'http://example.com/\ufdcf',
+  'http://example.com/\ufdf0',
   'http://example.com/\ufffd',
+  'http://example.com/\u{1fffd}',
   'http://ex%61mple.com/%2F%ab'
 ]
 
@@ -164,8 +167,14 @@ const INVALID_URIS = [
   'http://example.com/\ud800',
   'http://example.com/\udfff',
   'http://example.com/\udc00\ud800',
+  'http://us\ufdd0er@example.com/',
+  'http://example.com/\ufdef',
   'http://example.com/\ufffe',
   'http://example.com/\uffff',
+  'http://us\u{1fffe}er@example.com/',
+  'http://example.com/\u{1ffff}',
+  'http://example.com/\u{10fffe}',
+  'http://example.com/\u{10ffff}',
   `http://[${'1:'.repeat(30)}1]/`
 ]
 
