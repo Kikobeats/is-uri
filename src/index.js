@@ -2,7 +2,8 @@
 
 const parseURI = require('parse-uri')
 
-const ILLEGALS = /[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%\u0080-\uffff]/i
+const ILLEGALS =
+  /[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%\u00a0-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/iu
 const HEX1 = /%[^0-9a-f]/i
 const HEX2 = /%[0-9a-f](:?[^0-9a-f]|$)/i
 const PROTOCOL = /^[a-z][a-z0-9+\-.]*:$/
@@ -57,7 +58,6 @@ const isIPv6 = value => {
 }
 
 const isValidHost = hostname => {
-  if (!hostname) return true
   if (hostname.startsWith('[') && hostname.endsWith(']')) {
     const literal = hostname.slice(1, -1)
     return isIPv6(literal) || IPV_FUTURE.test(literal)
@@ -79,7 +79,7 @@ module.exports = (input, opts) => {
   const uri = parseURI(raw, opts)
   if (!uri.protocol || !PROTOCOL.test(uri.protocol.toLowerCase())) return false
   if (!uri.authority && PATH.test(uri.pathname)) return false
-  if (uri.authority && !isValidAuthority(uri)) return false
+  if (!isValidAuthority(uri)) return false
 
   return true
 }
