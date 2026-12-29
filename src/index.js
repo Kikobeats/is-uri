@@ -4,8 +4,7 @@ const parseURI = require('parse-uri')
 
 const ILLEGALS =
   /[^a-z0-9:/?#[\]@!$&'()*+,;=.\-_~%\u00a0-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/iu
-const HEX1 = /%[^0-9a-f]/i
-const HEX2 = /%[0-9a-f](:?[^0-9a-f]|$)/i
+const INVALID_HEX = /%(?![0-9a-f]{2})/i
 const PROTOCOL = /^[a-z][a-z0-9+\-.]*:$/
 const PATH = /^\/\//
 const DEC_OCTET = /^(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]\d|\d)$/
@@ -74,7 +73,7 @@ module.exports = (input, opts) => {
 
   if (!raw) return false
   if (ILLEGALS.test(raw)) return false
-  if (HEX1.test(raw) || HEX2.test(raw)) return false
+  if (INVALID_HEX.test(raw)) return false
 
   const uri = parseURI(raw, opts)
   if (!uri.protocol || !PROTOCOL.test(uri.protocol.toLowerCase())) return false
