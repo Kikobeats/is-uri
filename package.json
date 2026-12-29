@@ -30,8 +30,7 @@
     "validate"
   ],
   "dependencies": {
-    "parse-uri": "~2.0.0",
-    "punycode2": "~1.0.0"
+    "parse-uri": "~2.0.8"
   },
   "devDependencies": {
     "@commitlint/cli": "latest",
