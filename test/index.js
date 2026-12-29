@@ -62,7 +62,7 @@ const VALID_URIS = [
   'http://example.com/\ud7ff',
   'http://example.com/\ue000',
   'http://example.com/\ufffd',
-  'http://ex%61mple.com/%2F'
+  'http://ex%61mple.com/%2F%ab'
 ]
 
 const INVALID_URIS = [
