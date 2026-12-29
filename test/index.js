@@ -3,58 +3,191 @@
 const test = require('ava').default
 const isURI = require('..')
 
+const VALID_URIS = [
+  'http://google.com',
+  'http://localhost/',
+  'http://example.w3.org/path%20with%20spaces.html',
+  'http://example.w3.org/%20',
+  'ftp://ftp.is.co.za/rfc/rfc1808.txt',
+  'ftp://ftp.is.co.za/../../../rfc/rfc1808.txt',
+  'http://www.ietf.org/rfc/rfc2396.txt',
+  'ldap://[2001:db8::7]/c=GB?objectClass?one',
+  'mailto:John.Doe@example.com',
+  'news:comp.infosystems.www.servers.unix',
+  'tel:+1-816-555-1212',
+  'telnet://192.0.2.16:80/',
+  'urn:oasis:names:specification:docbook:dtd:xml:4.1.2',
+  'https://🐀.ws/🐀🐀',
+  'magnet:?xt=urn:sha1:PDAQRAOQQRYS76MRZJ33LK4MMVZBDSCL',
+  'http://example.com:99999/',
+  'http://example.com:080/',
+  'http://example.com:/',
+  'http:///path',
+  'http://:80/',
+  'http://[::1]/',
+  'http://[::1]:80/',
+  'https://[::1]:443/',
+  'http://[::1]:8080/',
+  'http://[::1]:/',
+  'http://[::]/',
+  'http://[2001:db8::]/',
+  'http://[2001:db8:0:0:1:0:0:1]/',
+  'http://[2001:DB8::ABCD]/',
+  'http://[0000:0000:0000:0000:0000:0000:255.255.255.255]/',
+  'http://[::ffff:249.99.10.0]/',
+  'http://[1:2:3:4:5:6:7::]/',
+  'http://[::1:2:3:4:5:6:7]/',
+  'http://[::ffff:192.0.2.1]/',
+  'http://[::ffff:192.0.2.1]/über',
+  'http://[::ffff:192.0.2.1]/🐀',
+  'http://[::ffff:192.0.2.1]:8080/🐀',
+  'http://[::ffff:192.0.2.1]?q=🐀',
+  'http://[::ffff:192.0.2.1]#🐀',
+  'http://[1:2:3:4:5:6:192.0.2.1]/',
+  'http://[1:2:3:4:5:6:192.0.2.1]/🐀',
+  'http://[1:2:3:4:5::192.0.2.1]/',
+  'http://[::192.0.2.1]/',
+  'http://[v1.fe80::a]/',
+  'http://[V1.fe80::a]/',
+  'http://[v1.a]/',
+  'http://[v1aF.A-Z0-9-._~]/',
+  "http://[v1.!$&'()*+,;=:]/",
+  'http://[v1.fe80::a]:8080/',
+  'https://user:pass:extra@example.com/',
+  'http://üser@example.com/',
+  'http://user@example.com/@good',
+  'http://💩.com:8080/path',
+  'http://bücher.example/foo',
+  'http://example.com/\u00a0',
+  'http://example.com/\ud7ff',
+  'http://example.com/\ue000',
+  'http://example.com/\ufdcf',
+  'http://example.com/\ufdf0',
+  'http://example.com/\ufffd',
+  'http://example.com/\u{1fffd}',
+  'http://ex%61mple.com/%2F%ab'
+]
+
+const INVALID_URIS = [
+  5,
+  null,
+  undefined,
+  true,
+  NaN,
+  {},
+  [],
+  function () {},
+  '',
+  'foo',
+  'foo@bar',
+  '://foo/',
+  '1http://foo',
+  'http://<foo>',
+  'http:////foo.html',
+  'http://example.w3.org/%illegal.html',
+  'http://example.w3.org/%a',
+  'http://example.w3.org/%a/foo',
+  'http://example.w3.org/%at',
+  'http://example.com%',
+  'http://example.com/%',
+  'http://example.com/%a:1',
+  'http://[::1',
+  'http://::1]/',
+  'http://a]b/',
+  'http://a[b/',
+  'http://a[b]/',
+  'http://a[b]:80/',
+  'http://[zz]/',
+  'http://[]/',
+  'http://[[::1]]/',
+  'http://[::1][::2]/',
+  'http://[::1]extra/',
+  'http://[::1]:abc/',
+  'http://[::1]:80:90/',
+  'http://example.com:abc/',
+  'http://example.com:80abc/',
+  'http://example.com:80:90/',
+  'http://example.com:-80/',
+  'http://:abc/',
+  'http://user[1]@example.com/',
+  'http://user[1@example.com/',
+  'http://user]1@example.com/',
+  'http://[::1]@example.com/',
+  'http://a@b@example.com/',
+  'http://@@example.com/',
+  'http://a@b@example.com:abc/',
+  'http://a@b@[zz]/',
+  'http://a@b@a]b/',
+  'http://a@b@[::1',
+  'http://user@example.com:8@0/',
+  'http://user@example.com/@<bad>',
+  'http://example.com:🐀/',
+  'http://example.com:80🐀/',
+  'http://example.com:80🐀?a=1',
+  'http://example.com:80🐀#a',
+  'http://[::1🐀]/',
+  'http://[::1]🐀/',
+  'http://[::1]🐀:80/',
+  'http://[::1]:🐀/',
+  'http://[::1]:80🐀/',
+  'http://[v1.🐀]/',
+  'http://[v1.a]🐀/',
+  'http://[v1.a]:🐀/',
+  'http://[v1.a]:80🐀/',
+  'http://[::ffff:192。0。2。1]/',
+  'http://[v1。a]/',
+  'h🐍tp://example.com/',
+  'http://[1:2:3:4:5:6:7]/',
+  'http://[1:2:3:4:5:6:7:8:9]/',
+  'http://[::1::2]/',
+  'http://[1:::2]/',
+  'http://[:1]/',
+  'http://[1:]/',
+  'http://[1:2:3:4:5:6:7:8::]/',
+  'http://[::1:2:3:4:5:6:7:8]/',
+  'http://[1:2:3:4:5:6::192.0.2.1]/',
+  'http://[1:2:3:4:5:6:7:192.0.2.1]/',
+  'http://[192.0.2.1]/',
+  'http://[192.0.2.1::]/',
+  'http://[::192.0.2.1:1]/',
+  'http://[::ffff:999.0.2.1]/',
+  'http://[::ffff:256.0.2.1]/',
+  'http://[::ffff:192.0.2]/',
+  'http://[::ffff:192.0.2.1.1]/',
+  'http://[::ffff:01.02.03.04]/',
+  'http://[gggg::1]/',
+  'http://[1::gggg]/',
+  'http://[12345::1]/',
+  'http://[v1.]/',
+  'http://[v.a]/',
+  'http://[vG.a]/',
+  'http://[v1.a%20b]/',
+  'http://example.com/\u0080',
+  'http://example.com/\u009f',
+  'http://example.com/\ud800',
+  'http://example.com/\udfff',
+  'http://example.com/\udc00\ud800',
+  'http://us\ufdd0er@example.com/',
+  'http://example.com/\ufdef',
+  'http://example.com/\ufffe',
+  'http://example.com/\uffff',
+  'http://us\u{1fffe}er@example.com/',
+  'http://example.com/\u{1ffff}',
+  'http://example.com/\u{10fffe}',
+  'http://example.com/\u{10ffff}',
+  `http://[${'1:'.repeat(30)}1]/`
+]
+
 test('true', t => {
-  t.true(isURI('http://google.com', { strictMode: true }))
-  t.true(isURI('http://localhost/', { strictMode: true }))
-  t.true(
-    isURI('http://example.w3.org/path%20with%20spaces.html', {
-      strictMode: true
-    })
-  )
-  t.true(isURI('http://example.w3.org/%20', { strictMode: true }))
-  t.true(isURI('ftp://ftp.is.co.za/rfc/rfc1808.txt', { strictMode: true }))
-  t.true(
-    isURI('ftp://ftp.is.co.za/../../../rfc/rfc1808.txt', { strictMode: true })
-  )
-  t.true(isURI('http://www.ietf.org/rfc/rfc2396.txt', { strictMode: true }))
-  t.true(
-    isURI('ldap://[2001:db8::7]/c=GB?objectClass?one', { strictMode: true })
-  )
-  t.true(isURI('mailto:John.Doe@example.com', { strictMode: true }))
-  t.true(isURI('news:comp.infosystems.www.servers.unix', { strictMode: true }))
-  t.true(isURI('tel:+1-816-555-1212', { strictMode: true }))
-  t.true(isURI('telnet://192.0.2.16:80/', { strictMode: true }))
-  t.true(
-    isURI('urn:oasis:names:specification:docbook:dtd:xml:4.1.2', {
-      strictMode: true
-    })
-  )
-  t.true(isURI('https://🐀.ws/🐀🐀', { strictMode: true }))
-  t.true(
-    isURI('magnet:?xt=urn:sha1:PDAQRAOQQRYS76MRZJ33LK4MMVZBDSCL', {
-      strictMode: true
-    })
-  )
+  for (const uri of VALID_URIS) {
+    t.true(isURI(uri, { strictMode: true }), `strictMode: ${uri}`)
+    t.true(isURI(uri), `default: ${uri}`)
+  }
 })
 
 test('false', t => {
-  t.false(isURI(5, { strictMode: true }))
-  t.false(isURI(null, { strictMode: true }))
-  t.false(isURI(undefined, { strictMode: true }))
-  t.false(isURI(true, { strictMode: true }))
-  t.false(isURI(NaN, { strictMode: true }))
-  t.false(isURI({}, { strictMode: true }))
-  t.false(isURI([], { strictMode: true }))
-  t.false(isURI(function () {}, { strictMode: true }))
-  t.false(isURI('', { strictMode: true }))
-  t.false(isURI('foo', { strictMode: true }))
-  t.false(isURI('foo@bar', { strictMode: true })) // no scheme
-  t.false(isURI('://foo/', { strictMode: true })) // empty scheme
-  t.false(isURI('1http://foo', { strictMode: true })) // invalid scheme
-  t.false(isURI('http://<foo>', { strictMode: true })) // illegals
-  t.false(isURI('http:////foo.html', { strictMode: true })) // invalid path
-  t.false(isURI('http://example.w3.org/%illegal.html', { strictMode: true }))
-  t.false(isURI('http://example.w3.org/%a', { strictMode: true })) // incomplete hex escape
-  t.false(isURI('http://example.w3.org/%a/foo', { strictMode: true })) // incomplete hex escape
-  t.false(isURI('http://example.w3.org/%at', { strictMode: true })) // incomplete hex escape
+  for (const uri of INVALID_URIS) {
+    t.false(isURI(uri, { strictMode: true }), `strictMode: ${String(uri)}`)
+    t.false(isURI(uri), `default: ${String(uri)}`)
+  }
 })
